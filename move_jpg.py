@@ -17,14 +17,6 @@ import time
 from typing import List, Dict, Tuple, Optional, Any, TypedDict, Union
 OK_VAL = 0
 NG_VAL = 1
-#try:
-#    import py7zr #7z用
-#except ImportError as e:
-#    msg = f"The 'py7zr' module is required but not installed.\n"
-#    msg += f"You can install it with: pip install py7zr\n"
-#    msg += f"Details: {e}"
-#    print(msg)
-#    raise SystemExit(NG_VAL)
 from importlib.metadata import version, PackageNotFoundError
 try:
     from pillow_heif import register_heif_opener     # type: ignore
@@ -109,6 +101,7 @@ __author__       = 'pukkunk'
 
 SCR_PATH: str
 SCR_FOLDER: str
+BASE_FOLDER: str
 def main(args=None) -> None:
     init_paths()
     h_word = "Refer to the date information of the image files and move the files to the date folder."
@@ -497,7 +490,7 @@ def download_and_extract_ffprobe(zip_url: str, extract_path: str) -> bool:
         return False
 
     suffix = pathlib.Path(zip_url).suffix.lower()
-    if suffix not in ['.zip', '.7z']:
+    if suffix not in ['.zip']:
         print(f"Unsupported archive type: {suffix}")
         return False
 
@@ -530,12 +523,6 @@ def download_and_extract_ffprobe(zip_url: str, extract_path: str) -> bool:
                 all_names = archive.namelist()
                 root_dir = all_names[0].split('/')[0] if all_names else None
                 archive.extractall(extract_path)
-
-        #elif suffix == '.7z':
-        #    with py7zr.SevenZipFile(zip_path, mode='r') as archive:
-        #        archive.extractall(path=extract_path)
-        #        all_names = archive.getnames()
-        #        root_dir = os.path.commonpath(all_names) if all_names else None
 
         for exe_name in targets:
             match = [f for f in all_names if f.endswith(exe_name)]
