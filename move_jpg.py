@@ -580,7 +580,20 @@ def movie_get_date(filename: str, url: str) -> Dict[str, Optional[str]] :
     ffprobe_path = shutil.which("ffprobe")
     if ffprobe_path:
         ffprobe_path = os.path.abspath(ffprobe_path)
-    video_info = ffmpeg.probe(filename, cmd=ffprobe_path)
+    try:
+        video_info = ffmpeg.probe(filename, cmd=ffprobe_path)
+    except ffmpeg.Error as e:
+        stderr = e.stderr
+        if isinstance(stderr, bytes):
+            stderr = stderr.decode("utf-8", errors="replace")
+
+        msg = (
+            "ERROR: Failed to retrieve video information using ffprobe.\n"
+            f"    file={filename}\n"
+            f"    detail={stderr or str(e)}\n"
+            "Processing aborted."
+        )
+        die_print(msg)
 
     move_format = video_info.get('format')
     tags = move_format.get('tags')
