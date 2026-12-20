@@ -88,7 +88,7 @@ try:
 except PackageNotFoundError:
     ffmpeg_version = 'unknown'
 
-__version_short__ = f"0.1.10, python={platform.python_version()} {platform.architecture()[0]}"
+__version_short__ = f"0.1.11, python={platform.python_version()} {platform.architecture()[0]}"
 __version__ = f"{__version_short__}\n"
 __version__ += f"piexif={piexif_version}\n"
 __version__ += f"pillow_heif={getattr(pillow_heif, '__version__', 'unknown')}\n"
@@ -201,6 +201,16 @@ def main(args=None) -> None:
     os.chdir(tar_folder)        # Change to the target directory
     try:
         move_picture(files, dict_tar_ext, url_ffmpeg, date_format)
+    except PermissionError as e:
+        filename = e.filename or str(e)
+        msg = (
+            "ERROR: Unable to open the file. "
+            "It may be in use by another process.\n"
+            f"    file={filename}\n"
+            f"    detail={e}\n"
+            "Processing aborted."
+        )
+        die_print(msg)
     finally:
         os.chdir(current_path)      # Change to the original current directory
     sys.exit(OK_VAL)
